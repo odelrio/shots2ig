@@ -1,7 +1,7 @@
 # shots2ig
 
 Generate Instagram-ready photo carousels entirely in the browser. No photo
-uploads or application server. Sora loads from Google Fonts.
+uploads or application server.
 
 ## Privacy
 
