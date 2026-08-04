@@ -1,0 +1,19 @@
+.DS_Store
+.idea/
+.vscode/
+*.log
+npm-debug.log*
+
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+.vite/
+
+.env
+.env.*
+!.env.example
+*.zip
+tmp/
+temp/
+IMPLEMENTATION_PLAN.md
