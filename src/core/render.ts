@@ -74,8 +74,8 @@ const LOGO_MAX_HEIGHT = 56;
 const LOGO_MAX_WIDTH = 120;
 const FOOTER_PADDING = 28;
 const FOOTER_PADDING_X = 38;
-const FOOTER_PADDING_BOTTOM = 24;
-const RIGHT_COLUMN_MAX_WIDTH = 322;
+const FOOTER_PADDING_BOTTOM = 26;
+const RIGHT_COLUMN_MAX_WIDTH = 370;
 const LEFT_COLUMN_MAX_WIDTH = 520;
 const COLUMN_GAP = 28;
 
@@ -126,10 +126,10 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, FOOTER_Y, CANVAS_WIDTH, footerH);
 
-  const fontSizeLabel = 24;
+  const fontSizeSecondary = 22;
   const fontSizeValue = 27;
   const yTop = FOOTER_Y + pad;
-  const yBot = CANVAS_HEIGHT - FOOTER_PADDING_BOTTOM - fontSizeLabel;
+  const ySecondaryBaseline = CANVAS_HEIGHT - FOOTER_PADDING_BOTTOM;
   const grayColor = '#999999';
 
   ctx.font = `400 ${fontSizeValue}px ${SORA_FONT}`;
@@ -149,15 +149,17 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   ctx.fillText(fitText(ctx, parts.join(' '), LEFT_COLUMN_MAX_WIDTH), leftX, yTop);
 
   // Date below left column
-  ctx.font = `200 ${fontSizeLabel}px ${SORA_FONT}`;
+  ctx.font = `200 ${fontSizeSecondary}px ${SORA_FONT}`;
   ctx.fillStyle = grayColor;
-  ctx.fillText(fitText(ctx, metadata.takenAt || '', LEFT_COLUMN_MAX_WIDTH), leftX, yBot);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(fitText(ctx, metadata.takenAt || '', LEFT_COLUMN_MAX_WIDTH), leftX, ySecondaryBaseline);
+  ctx.textBaseline = 'top';
 
   const canvasRightX = CANVAS_WIDTH - FOOTER_PADDING_X;
   ctx.font = `400 ${fontSizeValue}px ${SORA_FONT}`;
   const modelText = fitText(ctx, metadata.model || '', RIGHT_COLUMN_MAX_WIDTH);
   const modelWidth = ctx.measureText(modelText).width;
-  ctx.font = `200 ${fontSizeLabel}px ${SORA_FONT}`;
+  ctx.font = `200 ${fontSizeSecondary}px ${SORA_FONT}`;
   const lensText = fitText(ctx, metadata.lensModel || '', RIGHT_COLUMN_MAX_WIDTH);
   const lensWidth = ctx.measureText(lensText).width;
   const rightX = canvasRightX;
@@ -186,11 +188,13 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   ctx.fillStyle = '#000000';
   ctx.fillText(modelText, rightX, yTop);
 
-  ctx.font = `200 ${fontSizeLabel}px ${SORA_FONT}`;
+  ctx.font = `200 ${fontSizeSecondary}px ${SORA_FONT}`;
   ctx.fillStyle = grayColor;
-  ctx.fillText(lensText, rightX, yBot);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(lensText, rightX, ySecondaryBaseline);
 
   ctx.textAlign = 'start';
+  ctx.textBaseline = 'top';
 }
 
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
