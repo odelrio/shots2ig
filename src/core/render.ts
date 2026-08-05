@@ -73,7 +73,7 @@ function downsampleLogo(img: HTMLImageElement, targetW: number, targetH: number)
 const LOGO_MAX_HEIGHT = 56;
 const LOGO_MAX_WIDTH = 120;
 const FOOTER_PADDING = 28;
-const FOOTER_PADDING_X = 34;
+const FOOTER_PADDING_X = 38;
 const FOOTER_PADDING_BOTTOM = 24;
 const RIGHT_COLUMN_MAX_WIDTH = 322;
 const LEFT_COLUMN_MAX_WIDTH = 520;
