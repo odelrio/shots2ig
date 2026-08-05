@@ -11,11 +11,15 @@ function assertBundleExportable(bundle: ImageBundle): void {
   }
 }
 
-async function buildBundleZip(bundle: ImageBundle): Promise<Blob> {
+async function addBundlePhotos(
+  bundle: ImageBundle,
+  zip: JSZip,
+  folder: string,
+): Promise<void> {
   assertBundleExportable(bundle);
-  const zip = new JSZip();
   const sanitized = sanitizeBundleName(bundle.name, 0);
   const photos = bundle.photos;
+  const folderPath = folder ? `${folder}/` : '';
 
   // Cover from first photo
   const coverPhoto = photos[0];
@@ -25,7 +29,7 @@ async function buildBundleZip(bundle: ImageBundle): Promise<Blob> {
     coverPhoto.height,
     coverPhoto.metadata,
   );
-  zip.file(`${sanitized}-01-cover.jpg`, coverBlob);
+  zip.file(`${folderPath}${sanitized}-01-cover.jpg`, coverBlob);
 
   let fileIndex = 2;
 
@@ -37,8 +41,8 @@ async function buildBundleZip(bundle: ImageBundle): Promise<Blob> {
         photo.width,
         photo.height,
       );
-      zip.file(`${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, left);
-      zip.file(`${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, right);
+      zip.file(`${folderPath}${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, left);
+      zip.file(`${folderPath}${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, right);
     } else {
       // Portrait/square: single slide
       const blob = await renderSlide(
@@ -46,10 +50,14 @@ async function buildBundleZip(bundle: ImageBundle): Promise<Blob> {
         photo.width,
         photo.height,
       );
-      zip.file(`${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, blob);
+      zip.file(`${folderPath}${sanitized}-${String(fileIndex++).padStart(2, '0')}.jpg`, blob);
     }
   }
+}
 
+async function buildBundleZip(bundle: ImageBundle): Promise<Blob> {
+  const zip = new JSZip();
+  await addBundlePhotos(bundle, zip, '');
   return zip.generateAsync({ type: 'blob' });
 }
 
@@ -67,8 +75,7 @@ export async function generateMasterZip(bundles: ImageBundle[]): Promise<Blob> {
     const uniqueName = resolveDuplicateName(baseName, usedNames);
     usedNames.push(uniqueName);
 
-    const bundleBlob = await buildBundleZip(bundle);
-    masterZip.file(`${uniqueName}.zip`, bundleBlob);
+    await addBundlePhotos(bundle, masterZip, uniqueName);
   }
 
   return masterZip.generateAsync({ type: 'blob' });
