@@ -70,6 +70,7 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         setDragOver(false);
         if (e.dataTransfer.files.length) {
           handleFileAdd(e.dataTransfer.files);

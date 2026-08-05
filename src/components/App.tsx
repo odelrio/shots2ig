@@ -12,6 +12,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [exportingAll, setExportingAll] = useState(false);
+  const [newBundleDragOver, setNewBundleDragOver] = useState(false);
 
   const processFiles = useCallback(async (files: FileList | File[]) => {
     if (loading) return;
@@ -120,13 +121,66 @@ export function App() {
           />
         )
       ) : (
-        <>
+        <div
+          className={`bundles-area ${newBundleDragOver ? 'drag-over' : ''}`}
+          aria-busy={loading}
+          onDragOver={(e) => {
+            e.preventDefault();
+            const target = e.target as HTMLElement;
+            const isOverBundle = target.closest('.bundle-card');
+            setNewBundleDragOver(!isOverBundle);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setNewBundleDragOver(false);
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setNewBundleDragOver(false);
+            const target = e.target as HTMLElement;
+            const isOverBundle = target.closest('.bundle-card');
+            if (!isOverBundle && e.dataTransfer.files.length) {
+              processFiles(e.dataTransfer.files);
+            }
+          }}
+        >
           <div className="bundles-grid">
             {bundles.map((bundle) => (
               <BundleCard key={bundle.id} bundle={bundle} />
             ))}
           </div>
+
+          {newBundleDragOver && (
+            <div className="new-bundle-hint">
+              <p>Drop here to create a new bundle</p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="loading-overlay loading-overlay-sm" role="status" aria-live="polite">
+              <div className="spinner" aria-hidden="true" />
+              <p>Loading photos&hellip;</p>
+            </div>
+          )}
+
           <div className="master-actions">
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              multiple
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length) {
+                  processFiles(e.target.files);
+                  e.target.value = '';
+                }
+              }}
+              id="file-input-new-bundle"
+              className="sr-only"
+            />
+            <label htmlFor="file-input-new-bundle" className="btn-secondary">
+              + New bundle
+            </label>
             <button
               className="btn-text"
               onClick={handleClearAll}
@@ -142,46 +196,7 @@ export function App() {
               {exportingAll ? 'Exporting all…' : 'Export all bundles'}
             </button>
           </div>
-          <div
-            className={`drop-zone-sm ${dragOver ? 'drag-over' : ''}`}
-            aria-busy={loading}
-            onDragEnter={() => setDragOver(true)}
-            onDragLeave={() => setDragOver(false)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              if (e.dataTransfer.files.length) {
-                processFiles(e.dataTransfer.files);
-              }
-            }}
-          >
-            {loading ? (
-              <div className="loading-overlay loading-overlay-sm" role="status" aria-live="polite">
-                <div className="spinner" aria-hidden="true" />
-                <p>Loading photos&hellip;</p>
-              </div>
-            ) : (
-              <>
-                <p>Drop more photos here to create a new bundle</p>
-                <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  multiple
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length) {
-                      processFiles(e.target.files);
-                      e.target.value = '';
-                    }
-                  }}
-                  id="file-input-small"
-                  className="sr-only"
-                />
-                <label htmlFor="file-input-small" className="btn-secondary">Select files</label>
-              </>
-            )}
-          </div>
-        </>
+        </div>
       )}
     </div>
   );
