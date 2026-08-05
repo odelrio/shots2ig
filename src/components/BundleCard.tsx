@@ -81,11 +81,9 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
       }}
       onDragOver={(e) => {
         e.preventDefault();
-        e.stopPropagation();
       }}
       onDrop={(e) => {
         e.preventDefault();
-        e.stopPropagation();
         dragCounterRef.current = 0;
         setDragOver(false);
         if (e.dataTransfer.files.length) {
