@@ -13,7 +13,6 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [exportingAll, setExportingAll] = useState(false);
   const [newBundleDragOver, setNewBundleDragOver] = useState(false);
-  const [pageDragOver, setPageDragOver] = useState(false);
 
   const processFiles = useCallback(async (files: FileList | File[]) => {
     if (loading) return;
@@ -89,16 +88,10 @@ export function App() {
   useEffect(() => {
     const handleDragOver = (e: DragEvent) => {
       e.preventDefault();
-      if (bundlesRef.current.length > 0) {
-        const target = e.target as HTMLElement;
-        const isOverBundle = target.closest('.bundle-card');
-        setPageDragOver(!isOverBundle);
-      }
     };
     const handleDrop = (e: DragEvent) => {
       e.preventDefault();
       if (bundlesRef.current.length > 0) {
-        setPageDragOver(false);
         const target = e.target as HTMLElement;
         const isOverBundle = target.closest('.bundle-card');
         if (!isOverBundle && e.dataTransfer?.files.length) {
@@ -225,14 +218,6 @@ export function App() {
             >
               {exportingAll ? 'Exporting all…' : 'Export all bundles'}
             </button>
-          </div>
-        </div>
-      )}
-
-      {pageDragOver && (
-        <div className="page-drop-overlay" aria-live="polite">
-          <div className="page-drop-overlay-content">
-            <p>Drop anywhere to create a new bundle</p>
           </div>
         </div>
       )}
