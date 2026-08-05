@@ -25,6 +25,12 @@ export function PhotoRow({
   const removePhoto = useStore((s) => s.removePhoto);
   const [expanded, setExpanded] = useState(false);
 
+  const handleRemove = () => {
+    if (confirm(`Remove "${photo.file.name}" from this bundle?`)) {
+      removePhoto(bundleId, photo.id);
+    }
+  };
+
   const cssClass = photo.width > photo.height ? 'orientation-landscape' : 'orientation-portrait';
   const metadataId = `metadata-${photo.id}`;
 
@@ -78,8 +84,8 @@ export function PhotoRow({
         </button>
 
         <button
-          className="btn-icon btn-remove"
-          onClick={() => removePhoto(bundleId, photo.id)}
+          className="btn-remove"
+          onClick={handleRemove}
           disabled={disabled}
           aria-label={`Remove ${photo.file.name}`}
           title="Remove"

@@ -66,6 +66,12 @@ export function App() {
     }
   }, [bundles]);
 
+  const handleClearAll = useCallback(() => {
+    if (confirm('Clear all bundles and photos? This cannot be undone.')) {
+      useStore.getState().clearAll();
+    }
+  }, []);
+
   const hasInvalidBundle = bundles.some((bundle) => {
     const count = countGeneratedSlides(bundle.photos);
     return count === 0 || count > MAX_SLIDES;
@@ -121,6 +127,13 @@ export function App() {
             ))}
           </div>
           <div className="master-actions">
+            <button
+              className="btn-text"
+              onClick={handleClearAll}
+              disabled={loading || exportingAll}
+            >
+              Clear all
+            </button>
             <button
               className="btn-primary"
               onClick={handleExportAll}
