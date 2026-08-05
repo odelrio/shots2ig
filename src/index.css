@@ -264,10 +264,16 @@ button:focus-visible,
 
 .master-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 16px;
   margin-top: 16px;
+}
+
+.master-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .bundle-error {

@@ -189,20 +189,22 @@ export function App() {
             <label htmlFor="file-input-new-bundle" className="btn-secondary">
               + New bundle
             </label>
-            <button
-              className="btn-text"
-              onClick={handleClearAll}
-              disabled={loading || exportingAll}
-            >
-              Clear all
-            </button>
-            <button
-              className="btn-primary"
-              onClick={handleExportAll}
-              disabled={loading || exportingAll || hasInvalidBundle}
-            >
-              {exportingAll ? 'Exporting all…' : 'Export all bundles'}
-            </button>
+            <div className="master-actions-right">
+              <button
+                className="btn-text"
+                onClick={handleClearAll}
+                disabled={loading || exportingAll}
+              >
+                Clear all
+              </button>
+              <button
+                className="btn-primary"
+                onClick={handleExportAll}
+                disabled={loading || exportingAll || hasInvalidBundle}
+              >
+                {exportingAll ? 'Exporting all…' : 'Export all bundles'}
+              </button>
+            </div>
           </div>
         </>
       )}
