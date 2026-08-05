@@ -73,6 +73,8 @@ function downsampleLogo(img: HTMLImageElement, targetW: number, targetH: number)
 const LOGO_MAX_HEIGHT = 56;
 const LOGO_MAX_WIDTH = 120;
 const FOOTER_PADDING = 28;
+const FOOTER_PADDING_X = 38;
+const FOOTER_PADDING_BOTTOM = 24;
 const RIGHT_COLUMN_MAX_WIDTH = 322;
 const LEFT_COLUMN_MAX_WIDTH = 520;
 const COLUMN_GAP = 28;
@@ -127,15 +129,15 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   const fontSizeLabel = 24;
   const fontSizeValue = 27;
   const yTop = FOOTER_Y + pad;
-  const yBot = CANVAS_HEIGHT - pad - fontSizeLabel;
-  const grayColor = '#AAAAAA';
+  const yBot = CANVAS_HEIGHT - FOOTER_PADDING_BOTTOM - fontSizeLabel;
+  const grayColor = '#999999';
 
   ctx.font = `400 ${fontSizeValue}px ${SORA_FONT}`;
   ctx.fillStyle = '#000000';
   ctx.textBaseline = 'top';
 
   // Left column: exposure info
-  const leftX = pad;
+  const leftX = FOOTER_PADDING_X;
   const parts: string[] = [];
   if (metadata.iso) parts.push(metadata.iso);
   if (metadata.focalLength) parts.push(metadata.focalLength);
@@ -151,7 +153,7 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   ctx.fillStyle = grayColor;
   ctx.fillText(fitText(ctx, metadata.takenAt || '', LEFT_COLUMN_MAX_WIDTH), leftX, yBot);
 
-  const canvasRightX = CANVAS_WIDTH - pad;
+  const canvasRightX = CANVAS_WIDTH - FOOTER_PADDING_X;
   ctx.font = `400 ${fontSizeValue}px ${SORA_FONT}`;
   const modelText = fitText(ctx, metadata.model || '', RIGHT_COLUMN_MAX_WIDTH);
   const modelWidth = ctx.measureText(modelText).width;
@@ -175,7 +177,7 @@ async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata
   }
 
   ctx.fillStyle = grayColor;
-  ctx.fillRect(dividerX, yTop, 1, CANVAS_HEIGHT - pad - yTop);
+  ctx.fillRect(dividerX, yTop, 1, CANVAS_HEIGHT - FOOTER_PADDING_BOTTOM - yTop);
 
   // Right column: camera model + lens
   ctx.textAlign = 'right';
