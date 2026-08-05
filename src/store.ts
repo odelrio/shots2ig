@@ -7,6 +7,7 @@ interface Store {
 
   addBundle: (photos: BundlePhoto[]) => void;
   removeBundle: (bundleId: string) => void;
+  clearAll: () => void;
   updateBundleName: (bundleId: string, name: string) => void;
   addPhotosToBundle: (bundleId: string, photos: BundlePhoto[]) => void;
   removePhoto: (bundleId: string, photoId: string) => void;
@@ -39,6 +40,15 @@ export const useStore = create<Store>((set) => ({
       // Revoke object URLs
       bundle?.photos.forEach((p) => URL.revokeObjectURL(p.objectUrl));
       return { bundles: state.bundles.filter((b) => b.id !== bundleId) };
+    });
+  },
+
+  clearAll: () => {
+    set((state) => {
+      for (const bundle of state.bundles) {
+        bundle.photos.forEach((p) => URL.revokeObjectURL(p.objectUrl));
+      }
+      return { bundles: [], bundleCounter: 0 };
     });
   },
 

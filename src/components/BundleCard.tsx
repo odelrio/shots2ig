@@ -10,7 +10,6 @@ import { PhotoList } from './PhotoList';
 export function BundleCard({ bundle }: { bundle: ImageBundle }) {
   const { updateBundleName, removeBundle, addPhotosToBundle } = useStore();
   const [nameDraft, setNameDraft] = useState(bundle.name);
-  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -129,16 +128,14 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
             {processing ? 'Exporting...' : 'Export ZIP'}
           </button>
 
-          {confirming ? (
-            <span className="confirm-delete">
-              <button className="btn-danger btn-sm" disabled={loading} onClick={() => removeBundle(bundle.id)}>Delete</button>
-              <button className="btn-secondary btn-sm" disabled={loading} onClick={() => setConfirming(false)}>Cancel</button>
-            </span>
-          ) : (
-            <button className="btn-secondary btn-sm" disabled={loading} onClick={() => setConfirming(true)} title="Delete bundle">
-              Delete
-            </button>
-          )}
+          <button
+            className="btn-text btn-sm"
+            onClick={() => { if (confirm('Delete this entire bundle? This cannot be undone.')) removeBundle(bundle.id); }}
+            disabled={loading}
+            title="Delete bundle"
+          >
+            Delete
+          </button>
         </div>
       </div>
 
