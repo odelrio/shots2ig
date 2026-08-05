@@ -14,6 +14,7 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
   const [processing, setProcessing] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
+  const dragCounterRef = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const slideCount = countGeneratedSlides(bundle.photos);
@@ -63,14 +64,29 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
 
   return (
     <div
-      className={`bundle-card ${invalid ? 'invalid' : ''} ${loading ? 'loading' : ''} ${dragOver ? 'drag-over' : ''}`}
+      className={[
+        'bundle-card',
+        invalid && 'invalid',
+        loading && 'loading',
+        dragOver && 'drag-over',
+      ].filter(Boolean).join(' ')}
       aria-busy={loading}
-      onDragEnter={() => setDragOver(true)}
-      onDragLeave={() => setDragOver(false)}
-      onDragOver={(e) => e.preventDefault()}
+      onDragEnter={() => {
+        dragCounterRef.current += 1;
+        if (dragCounterRef.current === 1) setDragOver(true);
+      }}
+      onDragLeave={() => {
+        dragCounterRef.current -= 1;
+        if (dragCounterRef.current === 0) setDragOver(false);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       onDrop={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        dragCounterRef.current = 0;
         setDragOver(false);
         if (e.dataTransfer.files.length) {
           handleFileAdd(e.dataTransfer.files);
