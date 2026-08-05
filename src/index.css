@@ -66,24 +66,6 @@ body {
   font-size: 3rem;
 }
 
-.drop-zone-sm {
-  border: 2px dashed #e0e0e0;
-  border-radius: 12px;
-  padding: 24px;
-  text-align: center;
-  margin-top: 24px;
-  cursor: pointer;
-  color: #999;
-  font-size: 0.9rem;
-}
-
-.drop-zone-sm.drag-over {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.drop-zone-sm .btn-secondary { margin-top: 8px; }
-
 /* Buttons */
 .btn-primary, .btn-secondary, .btn-danger {
   display: inline-flex;
@@ -92,7 +74,7 @@ body {
   height: 36px;
   padding: 8px 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -152,7 +134,7 @@ body {
   height: 28px;
   background: none;
   border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 0 8px;
   cursor: pointer;
   font-size: 0.8rem;
@@ -170,6 +152,45 @@ body {
   margin-top: 24px;
 }
 
+/* Full-page drop overlay */
+.page-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  border: 4px dashed #2563eb;
+  background: rgba(239, 246, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-drop-overlay-content {
+  background: #eff6ff;
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+  padding: 20px 48px;
+  color: #2563eb;
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.15);
+}
+
+/* Persistent new-bundle hint */
+.new-bundle-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #999;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  border: 2px dashed #e0e0e0;
+  border-radius: 12px;
+  margin: 24px 0 16px;
+}
+
 /* Bundle Card */
 .bundle-card {
   background: #fff;
@@ -180,6 +201,11 @@ body {
 }
 
 .bundle-card.invalid { border-color: #fca5a5; }
+
+.bundle-card.drag-over {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
 
 .bundle-header {
   display: flex;
@@ -238,10 +264,16 @@ button:focus-visible,
 
 .master-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 16px;
   margin-top: 16px;
+}
+
+.master-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .bundle-error {
@@ -354,7 +386,7 @@ button:focus-visible,
   background: #ef4444;
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 0;
   cursor: pointer;
   font-size: 1rem;

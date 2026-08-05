@@ -1,5 +1,7 @@
 # shots2ig
 
+Try me here: https://shots2ig.vercel.app/
+
 Generate Instagram-ready photo carousels entirely in the browser. No photo
 uploads or application server.
 
@@ -69,7 +71,8 @@ Every generated image is a 1080×1350 RGB JPEG (quality 0.95, sRGB, no EXIF).
 
 - **Individual ZIP**: one bundle → `{sanitized-name}.zip` with numbered
   `{name}-01-cover.jpg`, `{name}-02.jpg`, … files.
-- **Master ZIP** (`shots2ig.zip`): all bundles zipped together.
+- **Master ZIP** (`shots2ig.zip`): all bundle photos placed directly in
+  per-bundle folders (`bundle-01/…`, `bundle-02/…`).
 
 ### Instagram limit
 

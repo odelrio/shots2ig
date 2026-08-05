@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useStore } from '../store';
 import { isValidImageFile, loadPhoto } from '../core/photo';
 import type { BundlePhoto } from '../core/types';
@@ -8,10 +8,10 @@ import { BundleCard } from './BundleCard';
 
 export function App() {
   const { bundles, addBundle } = useStore();
-  const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [exportingAll, setExportingAll] = useState(false);
+  const [pageDragOver, setPageDragOver] = useState(false);
 
   const processFiles = useCallback(async (files: FileList | File[]) => {
     if (loading) return;
@@ -54,6 +54,9 @@ export function App() {
     }
   }, [addBundle, loading]);
 
+  const processFilesRef = useRef(processFiles);
+  useEffect(() => { processFilesRef.current = processFiles; });
+
   const handleExportAll = useCallback(async () => {
     setExportingAll(true);
     setError(null);
@@ -77,16 +80,31 @@ export function App() {
     return count === 0 || count > MAX_SLIDES;
   });
 
+  const hasBundles = bundles.length > 0;
+
   useEffect(() => {
-    const handleDragOver = (e: DragEvent) => { e.preventDefault(); };
-    const handleDrop = (e: DragEvent) => { e.preventDefault(); };
+    const handleDragOver = (e: DragEvent) => {
+      e.preventDefault();
+      const target = e.target as HTMLElement;
+      // Only hide overlay when hovering over a bundle card that can accept the drop
+      setPageDragOver(hasBundles ? !target.closest('.bundle-card') : true);
+    };
+    const handleDrop = (e: DragEvent) => {
+      e.preventDefault();
+      setPageDragOver(false);
+      const target = e.target as HTMLElement;
+      const isOverBundle = target.closest('.bundle-card');
+      if (!isOverBundle && e.dataTransfer?.files.length) {
+        processFilesRef.current(e.dataTransfer.files);
+      }
+    };
     document.addEventListener('dragover', handleDragOver);
     document.addEventListener('drop', handleDrop);
     return () => {
       document.removeEventListener('dragover', handleDragOver);
       document.removeEventListener('drop', handleDrop);
     };
-  }, []);
+  }, [hasBundles]);
 
   const clearError = () => setError(null);
 
@@ -104,20 +122,34 @@ export function App() {
         </div>
       )}
 
-      {bundles.length === 0 ? (
+      {!hasBundles ? (
         loading ? (
-          <div className="drop-zone" aria-busy="true">
-            <div className="loading-overlay" role="status" aria-live="polite">
-              <div className="spinner spinner-lg" aria-hidden="true" />
-              <p>Loading photos&hellip;</p>
-            </div>
+          <div className="loading-overlay" role="status" aria-live="polite">
+            <div className="spinner spinner-lg" aria-hidden="true" />
+            <p>Loading photos&hellip;</p>
           </div>
         ) : (
-          <DropZone
-            dragOver={dragOver}
-            setDragOver={setDragOver}
-            onFiles={processFiles}
-          />
+          <div className="drop-zone">
+            <div className="drop-zone-content">
+              <p className="drop-zone-icon">&#128248;</p>
+              <h2>Drop your photos here</h2>
+              <p>JPEG, PNG, or WebP files</p>
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                multiple
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length) {
+                    processFiles(e.target.files);
+                    e.target.value = '';
+                  }
+                }}
+                id="file-input"
+                className="sr-only"
+              />
+              <label htmlFor="file-input" className="btn-primary">Select files</label>
+            </div>
+          </div>
         )
       ) : (
         <>
@@ -126,109 +158,67 @@ export function App() {
               <BundleCard key={bundle.id} bundle={bundle} />
             ))}
           </div>
+
+          {!loading && (
+            <div className="new-bundle-hint">
+              <p>Drop photos anywhere to create a new bundle</p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="loading-overlay loading-overlay-sm" role="status" aria-live="polite">
+              <div className="spinner" aria-hidden="true" />
+              <p>Loading photos&hellip;</p>
+            </div>
+          )}
+
           <div className="master-actions">
-            <button
-              className="btn-text"
-              onClick={handleClearAll}
-              disabled={loading || exportingAll}
-            >
-              Clear all
-            </button>
-            <button
-              className="btn-primary"
-              onClick={handleExportAll}
-              disabled={loading || exportingAll || hasInvalidBundle}
-            >
-              {exportingAll ? 'Exporting all…' : 'Export all bundles'}
-            </button>
-          </div>
-          <div
-            className={`drop-zone-sm ${dragOver ? 'drag-over' : ''}`}
-            aria-busy={loading}
-            onDragEnter={() => setDragOver(true)}
-            onDragLeave={() => setDragOver(false)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              if (e.dataTransfer.files.length) {
-                processFiles(e.dataTransfer.files);
-              }
-            }}
-          >
-            {loading ? (
-              <div className="loading-overlay loading-overlay-sm" role="status" aria-live="polite">
-                <div className="spinner" aria-hidden="true" />
-                <p>Loading photos&hellip;</p>
-              </div>
-            ) : (
-              <>
-                <p>Drop more photos here to create a new bundle</p>
-                <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  multiple
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length) {
-                      processFiles(e.target.files);
-                      e.target.value = '';
-                    }
-                  }}
-                  id="file-input-small"
-                  className="sr-only"
-                />
-                <label htmlFor="file-input-small" className="btn-secondary">Select files</label>
-              </>
-            )}
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              multiple
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length) {
+                  processFiles(e.target.files);
+                  e.target.value = '';
+                }
+              }}
+              id="file-input-new-bundle"
+              className="sr-only"
+            />
+            <label htmlFor="file-input-new-bundle" className="btn-secondary">
+              + New bundle
+            </label>
+            <div className="master-actions-right">
+              <button
+                className="btn-text"
+                onClick={handleClearAll}
+                disabled={loading || exportingAll}
+              >
+                Clear all
+              </button>
+              <button
+                className="btn-primary"
+                onClick={handleExportAll}
+                disabled={loading || exportingAll || hasInvalidBundle}
+              >
+                {exportingAll ? 'Exporting all…' : 'Export all bundles'}
+              </button>
+            </div>
           </div>
         </>
       )}
-    </div>
-  );
-}
 
-function DropZone({
-  dragOver,
-  setDragOver,
-  onFiles,
-}: {
-  dragOver: boolean;
-  setDragOver: (v: boolean) => void;
-  onFiles: (files: FileList) => void;
-}) {
-  return (
-    <div
-      className={`drop-zone ${dragOver ? 'drag-over' : ''}`}
-      onDragEnter={() => setDragOver(true)}
-      onDragLeave={() => setDragOver(false)}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragOver(false);
-        if (e.dataTransfer.files.length) {
-          onFiles(e.dataTransfer.files);
-        }
-      }}
-    >
-      <div className="drop-zone-content">
-        <p className="drop-zone-icon">&#128248;</p>
-        <h2>Drop your photos here</h2>
-        <p>JPEG, PNG, or WebP files</p>
-        <input
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp"
-          multiple
-          onChange={(e) => {
-            if (e.target.files && e.target.files.length) {
-              onFiles(e.target.files);
-              e.target.value = '';
+      {pageDragOver && (
+        <div className="page-drop-overlay" aria-live="polite">
+          <div className="page-drop-overlay-content">
+            {hasBundles
+              ? <p>Drop anywhere to create a new bundle</p>
+              : <p>Drop photos to get started</p>
             }
-          }}
-          id="file-input"
-          className="sr-only"
-        />
-        <label htmlFor="file-input" className="btn-primary">Select files</label>
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
