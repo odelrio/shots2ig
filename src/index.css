@@ -198,6 +198,11 @@ body {
 
 .bundle-card.invalid { border-color: #fca5a5; }
 
+.bundle-card.drag-over {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
 .bundle-header {
   display: flex;
   justify-content: space-between;

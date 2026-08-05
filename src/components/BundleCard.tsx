@@ -63,7 +63,7 @@ export function BundleCard({ bundle }: { bundle: ImageBundle }) {
 
   return (
     <div
-      className={`bundle-card ${invalid ? 'invalid' : ''} ${loading ? 'loading' : ''}`}
+      className={`bundle-card ${invalid ? 'invalid' : ''} ${loading ? 'loading' : ''} ${dragOver ? 'drag-over' : ''}`}
       aria-busy={loading}
       onDragEnter={() => setDragOver(true)}
       onDragLeave={() => setDragOver(false)}
