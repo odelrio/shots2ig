@@ -152,8 +152,13 @@ export function App() {
           </div>
 
           {newBundleDragOver && (
-            <div className="new-bundle-hint">
+            <div className="new-bundle-hint active">
               <p>Drop here to create a new bundle</p>
+            </div>
+          )}
+          {!newBundleDragOver && !loading && (
+            <div className="new-bundle-hint">
+              <p>Drop photos here to create a new bundle</p>
             </div>
           )}
 

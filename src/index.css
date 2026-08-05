@@ -176,14 +176,22 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 32px 24px;
-  color: #2563eb;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 24px;
+  color: #999;
+  font-size: 0.9rem;
+  font-weight: 500;
   text-align: center;
-  border: 2px dashed #93c5fd;
+  border: 2px dashed #e0e0e0;
   border-radius: 12px;
   margin: 12px 0;
+  background: transparent;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.new-bundle-hint.active {
+  color: #2563eb;
+  font-weight: 600;
+  border-color: #93c5fd;
   background: rgba(239, 246, 255, 0.6);
 }
 
