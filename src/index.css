@@ -66,8 +66,6 @@ body {
   font-size: 3rem;
 }
 
-.drop-zone-sm .btn-secondary { margin-top: 8px; }
-
 /* Buttons */
 .btn-primary, .btn-secondary, .btn-danger {
   display: inline-flex;
@@ -154,45 +152,28 @@ body {
   margin-top: 24px;
 }
 
-/* Bundles area (outer drop zone for new bundles) */
-.bundles-area {
-  position: relative;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 24px;
-  transition: border-color 0.2s, background 0.2s;
-  min-height: 120px;
-}
-
-.bundles-area.drag-over {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.new-bundle-hint {
+/* Full-page drop overlay */
+.page-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  border: 4px dashed #2563eb;
+  background: rgba(239, 246, 255, 0.25);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 24px;
-  color: #999;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-align: center;
-  border: 2px dashed #e0e0e0;
-  border-radius: 12px;
-  margin: 12px 0;
-  background: transparent;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 
-.new-bundle-hint.active {
+.page-drop-overlay-content {
+  background: #eff6ff;
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+  padding: 20px 48px;
   color: #2563eb;
-  font-weight: 600;
-  border-color: #93c5fd;
-  background: rgba(239, 246, 255, 0.6);
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.15);
 }
 
 /* Bundle Card */
