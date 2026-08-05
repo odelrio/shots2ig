@@ -54,7 +54,7 @@ function drawImageOnCanvas(
   ctx.drawImage(img, x, y, w, h);
 }
 
-function downsampleLogo(img: HTMLImageElement, targetW: number, targetH: number): CanvasImageSource {
+function downsampleImage(img: HTMLImageElement, targetW: number, targetH: number): CanvasImageSource {
   let source: CanvasImageSource = img;
   let sourceW = img.naturalWidth;
   let sourceH = img.naturalHeight;
@@ -115,7 +115,7 @@ function drawLogoImage(
     h = Math.round(h * scale);
   }
 
-  drawImageOnCanvas(ctx, downsampleLogo(img, w, h), Math.round(rightX - w), Math.round(centerY - h / 2), w, h);
+  drawImageOnCanvas(ctx, downsampleImage(img, w, h), Math.round(rightX - w), Math.round(centerY - h / 2), w, h);
 }
 
 async function drawFooter(ctx: CanvasRenderingContext2D, metadata: PhotoMetadata): Promise<void> {
@@ -218,7 +218,7 @@ export async function renderCover(
   fillWhite(ctx, CANVAS_WIDTH, CANVAS_HEIGHT);
 
   const size = coverSize(imgW, imgH);
-  drawImageOnCanvas(ctx, img, size.x, size.y, size.width, size.height);
+  drawImageOnCanvas(ctx, downsampleImage(img, size.width, size.height), size.x, size.y, size.width, size.height);
 
   await drawFooter(ctx, metadata);
 
@@ -236,7 +236,7 @@ export async function renderSlide(
   fillWhite(ctx, CANVAS_WIDTH, CANVAS_HEIGHT);
 
   const size = containOnSlide(imgW, imgH);
-  drawImageOnCanvas(ctx, img, size.x, size.y, size.width, size.height);
+  drawImageOnCanvas(ctx, downsampleImage(img, size.width, size.height), size.x, size.y, size.width, size.height);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob!), 'image/jpeg', JPEG_QUALITY));
 }
@@ -254,7 +254,7 @@ export async function renderLandscapePanels(
   fillWhite(vctx, 2160, CANVAS_HEIGHT);
 
   const size = containOnLandscape(imgW, imgH);
-  drawImageOnCanvas(vctx, img, size.x, size.y, size.width, size.height);
+  drawImageOnCanvas(vctx, downsampleImage(img, size.width, size.height), size.x, size.y, size.width, size.height);
 
   const coords = landscapeSplitCoords();
 
