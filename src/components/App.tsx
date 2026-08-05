@@ -198,7 +198,7 @@ function DropZone({
       }}
     >
       <div className="drop-zone-content">
-        <p className="drop-zone-icon">&#128247;</p>
+        <p className="drop-zone-icon">&#128248;</p>
         <h2>Drop your photos here</h2>
         <p>JPEG, PNG, or WebP files</p>
         <input
