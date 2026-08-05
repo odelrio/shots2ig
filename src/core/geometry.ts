@@ -22,14 +22,15 @@ export function containOnSlide(imgW: number, imgH: number): RenderSize {
   };
 }
 
-/** Calculate the cover image size (scaled to 1080px wide, clipped at 1350px height). */
+/** Calculate the cover image size. Square photos fill the canvas; others retain their existing width fit. */
 export function coverSize(imgW: number, imgH: number): RenderSize {
-  const scale = CANVAS_W / imgW;
+  const scale = imgW === imgH ? CANVAS_H / imgH : CANVAS_W / imgW;
+  const width = Math.round(imgW * scale);
   const height = Math.round(imgH * scale);
   return {
-    width: CANVAS_W,
+    width,
     height,
-    x: 0,
+    x: Math.round((CANVAS_W - width) / 2),
     y: Math.round((CANVAS_H - height) / 2),
   };
 }

@@ -92,17 +92,29 @@ describe('containOnLandscape', () => {
 });
 
 describe('coverSize', () => {
-  it('scales to exactly 1080px wide', () => {
+  it('preserves the landscape cover layout', () => {
     const result = coverSize(1920, 1280);
     expect(result.width).toBe(CANVAS_WIDTH);
     expect(result.height).toBe(Math.round(1280 * CANVAS_WIDTH / 1920));
     expect(result.x).toBe(0);
-  });
-
-  it('centers the image vertically', () => {
-    const result = coverSize(1920, 1280);
     const expectedY = Math.round((CANVAS_HEIGHT - result.height) / 2);
     expect(result.y).toBe(expectedY);
+  });
+
+  it('preserves the portrait cover layout', () => {
+    const result = coverSize(800, 1200);
+    expect(result.width).toBe(CANVAS_WIDTH);
+    expect(result.height).toBe(1620);
+    expect(result.x).toBe(0);
+    expect(result.y).toBe(-135);
+  });
+
+  it('fills the cover with a centered square photo', () => {
+    const result = coverSize(3000, 3000);
+    expect(result.width).toBe(CANVAS_HEIGHT);
+    expect(result.height).toBe(CANVAS_HEIGHT);
+    expect(result.x).toBe(-135);
+    expect(result.y).toBe(0);
   });
 });
 
