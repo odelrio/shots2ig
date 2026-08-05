@@ -159,6 +159,12 @@ export function App() {
             ))}
           </div>
 
+          {!loading && (
+            <div className="new-bundle-hint">
+              <p>Drop photos anywhere to create a new bundle</p>
+            </div>
+          )}
+
           {loading && (
             <div className="loading-overlay loading-overlay-sm" role="status" aria-live="polite">
               <div className="spinner" aria-hidden="true" />
